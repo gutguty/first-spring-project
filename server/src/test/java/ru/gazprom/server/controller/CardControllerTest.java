@@ -1,6 +1,7 @@
 package ru.gazprom.server.controller;
 
 import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -18,6 +19,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import static ru.gazprom.server.utils.ResponseUtils.responseSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,15 +39,15 @@ class CardControllerTest {
     @Test
     void getAllCards() throws Exception {
         List<CardDTO> cards = Arrays.asList(
-                new CardDTO(1L, "Shoe", 1000, "shoe.jpg"),
-                new CardDTO(2L, "Sneakers", 2000, "sneakers.jpg")
+                new CardDTO(1L, "Shoe", BigDecimal.valueOf(1000), "shoe.jpg"),
+                new CardDTO(2L, "Sneakers", BigDecimal.valueOf(2000), "sneakers.jpg")
         );
 
-        when(cardService.getAllCards()).thenReturn(cards);
+        when(cardService.getAllCards()).thenReturn(responseSuccess("getAllCards", cards));
 
         mvc.perform(get("/api/cards"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.data.length()").value(2));
 
         verify(cardService, times(1)).getAllCards();
     }
@@ -53,39 +55,39 @@ class CardControllerTest {
     @Test
     void getCardById() throws Exception {
         List<CardDTO> cards = Arrays.asList(
-                new CardDTO(1L, "Shoe", 1000, "shoe.jpg"),
-                new CardDTO(2L, "Sneakers", 2000, "sneakers.jpg")
+                new CardDTO(1L, "Shoe", BigDecimal.valueOf(1000), "shoe.jpg"),
+                new CardDTO(2L, "Sneakers", BigDecimal.valueOf(2000), "sneakers.jpg")
         );
 
-        when(cardService.getCardById(1L)).thenReturn(cards.getFirst());
+        when(cardService.getCardById(1L)).thenReturn(responseSuccess("getCardById", cards.getFirst()));
 
         mvc.perform(get("/api/cards/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1));
+                .andExpect(jsonPath("$.data.id").value(1));
 
         verify(cardService, times(1)).getCardById(1L);
     }
 
     @Test
     void createCard() throws Exception {
-        Card request = new Card(null,"Boots", 500, "boots.png", null);
+        Card request = new Card(null,"Boots", BigDecimal.valueOf(500), "boots.png", null);
         String json = objectMapper.writeValueAsString(request);
-        CardDTO response = new CardDTO(1L,"Boots", 500, "boots.png");
+        CardDTO response = new CardDTO(1L,"Boots", BigDecimal.valueOf(500), "boots.png");
 
-        when(cardService.createCard(any(Card.class))).thenReturn(response);
+        when(cardService.createCard(any(Card.class))).thenReturn(responseSuccess("createCard", response));
 
         mvc.perform(post("/api/cards")
                 .content(json)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1));
+                .andExpect(jsonPath("$.data.id").value(1));
 
         verify(cardService).createCard(any(Card.class));
     }
 
     @Test
     void deleteCard() throws Exception {
-        doNothing().when(cardService).deleteCard(1L);
+        when(cardService.deleteCard(1L)).thenReturn(responseSuccess("deleteCard", null));
 
         mvc.perform(delete("/api/cards/1"))
                 .andExpect(status().isOk());
@@ -95,18 +97,18 @@ class CardControllerTest {
 
     @Test
     void updateCardById() throws Exception {
-        Card request = new Card(null, "Boots", 500, "boots.png", null);
+        Card request = new Card(null, "Boots", BigDecimal.valueOf(500), "boots.png", null);
 
         String json = objectMapper.writeValueAsString(request);
-        CardDTO response = new CardDTO(1L,"Boots2", 5000, "boots2.png");
+        CardDTO response = new CardDTO(1L,"Boots2", BigDecimal.valueOf(5000), "boots2.png");
 
-        when(cardService.updateCardById(eq(1L), any(Card.class))).thenReturn(response);
+        when(cardService.updateCardById(eq(1L), any(Card.class))).thenReturn(responseSuccess("updateCardById", response));
 
         mvc.perform(put("/api/cards/1")
                 .content(json)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1));
+                .andExpect(jsonPath("$.data.id").value(1));
 
         verify(cardService, times(1)).updateCardById(eq(1L), any(Card.class));
     }

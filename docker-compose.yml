@@ -1,4 +1,20 @@
 services:
+  activemq:
+    image: apache/activemq-artemis:2.43.0
+    container_name: activemq-artemis
+    ports:
+      - "61616:61616"   # JMS
+      - "8161:8161"     # Web Console
+    environment:
+      - ARTEMIS_USER=admin
+      - ARTEMIS_PASSWORD=admin
+    volumes:
+      - ./artemis/etc-override:/var/lib/artemis-instance/etc-override:ro
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
   kafka-controller:
     image: apache/kafka:latest
     container_name: kafka-controller
@@ -97,9 +113,12 @@ services:
           cpus: "0.5"
 
   server:
-    build: server
+    build:
+      context: .
+      dockerfile: server/Dockerfile
     ports:
       - "8080:8080"
+      - "5005:5005"
     env_file: "server/.env"
     user: "1000:1000"
     environment:
@@ -110,7 +129,10 @@ services:
         -XX:+PrintCommandLineFlags
         -XX:+ExitOnOutOfMemoryError
         -Xlog:gc
-      SPRING_PROFILES_ACTIVE: dev
+                -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      
+      SPRING_PROFILES_ACTIVE: dev,jms-template
+      SPRING_ARTEMIS_BROKER_URL: tcp://activemq:61616
       SPRING_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -124,6 +146,8 @@ services:
         condition: service_started
       stock-service:
         condition: service_started
+      activemq:
+        condition: service_started
 
     deploy:
       resources:
@@ -131,10 +155,20 @@ services:
           memory: 1024M
           cpus: "1"
 
+  stockadapter:
+    build: ./stockadapter
+    env_file: ./stockadapter/.env
+    depends_on:
+      activemq:
+        condition: service_started
+
   stock-service:
     build: stock-service
     ports:
       - "8082:8082"
+    env_file: ./stock-service/.env
+    environment:
+      SPRING_ARTEMIS_BROKER_URL: tcp://activemq:61616
     secrets:
       - source: stock_db_url
         target: spring.datasource.url

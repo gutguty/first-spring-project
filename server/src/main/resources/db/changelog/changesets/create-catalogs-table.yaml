@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 11
+      author: Bogdan Guty
+      changes:
+        - createTable:
+            tableName: catalogs
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: parent_id
+                  type: bigint
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

@@ -120,7 +120,7 @@ Content-Type: application/json
 
 {
   "cardId": 2,
-  "addressId": 2,
+  "addressId": 3,
   "deliveryType": "PICK_UP",
   "paymentType": "PARTNER_CARD"
 }
@@ -192,3 +192,73 @@ Content-Type: application/json
   "name": "Jordan",
   "category": "Shoes"
 }
+
+###
+GET http://localhost:8080/api/catalogs/tree
+
+###
+GET http://localhost:8080/api/feign/cards/stocks
+
+###
+POST http://localhost:8080/api/mail
+Content-Type: application/json
+X-Service-Token: service-token
+Authorization: Bearer token
+Cookie: cokkie
+HEY: heyehey
+
+{
+  "recipient": "bogdan.gutyy@gmail.com",
+  "subject": "Проверка",
+  "body": "Тестовое письмо",
+  "mailType": "SUPPORT"
+}
+
+###
+GET http://localhost:8080/actuator/health
+
+###
+POST http://localhost:8080/api/mail
+Content-Type: application/json
+
+{
+  "recipient": "",
+  "subject": "",
+  "body": "",
+  "mailType": null
+}
+
+###
+POST http://localhost:8080/api/mail
+Content-Type: application/json
+
+{
+  "recipient": "bogdan.gutyy@gmail.com",
+  "subject": "Проверка",
+  "body": "Текст",
+  "mailType": "UNKNOWN"
+}
+
+###
+POST http://localhost:8080/api/cards
+Content-Type: application/json
+
+{
+  "title": "JMS Test",
+  "price": 1000,
+  "image": "jms-test.png"
+}
+
+###
+POST http://localhost:8080/api/jms/cards/22/stock
+Content-Type: application/json
+User-Auth: admin
+
+{
+  "quantity": 10,
+  "reserved": 0
+}
+
+###
+GET http://localhost:8080/api/jms/cards/4/stock
+User-Auth: admin

@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 12
+      author: Bogdan Guty
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO catalogs (id, parent_id, name) VALUES
+              (1, NULL, 'Бюджет'), (2, 1, 'Сумма'), (3, 2, 'НДС'),
+              (4, 1, 'Отдел'), (5, 4, 'Лимит'), (6, 4, 'Группа');
+              SELECT setval(pg_get_serial_sequence('catalogs', 'id'), (SELECT MAX(id) FROM catalogs));

@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 14
+      author: Bogdan Guty
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO catalogs (parent_id, name) VALUES (NULL, 'Ставки');
+              INSERT INTO catalogs (parent_id, name) VALUES ((SELECT id FROM catalogs WHERE name = 'Ставки'), 'Основная');
+              INSERT INTO catalogs (parent_id, name) VALUES (NULL, 'Тарифы');
+              INSERT INTO field1 (catalog_id, field1_catalog_id, name)
+                VALUES ((SELECT id FROM catalogs WHERE name = 'Сумма'), (SELECT id FROM catalogs WHERE name = 'Ставки'), 'Налог');
+              INSERT INTO field2 (catalog_id, field2_catalog_id, name)
+                VALUES ((SELECT id FROM catalogs WHERE name = 'Отдел'), (SELECT id FROM catalogs WHERE name = 'Тарифы'), 'Лимит отдела');

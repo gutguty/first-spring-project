@@ -2,6 +2,7 @@ package ru.gazprom.server.repository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.gazprom.server.model.Card;
 import ru.gazprom.server.model.Category;
@@ -20,7 +21,6 @@ class CardRepositoryTest {
     private CategoryRepository categoryRepository;
 
     private Category shoes;
-    private Category clothes;
 
     @BeforeEach
     void setData() {
@@ -28,10 +28,10 @@ class CardRepositoryTest {
         categoryRepository.deleteAll();
 
         shoes = categoryRepository.save(new Category(null, "Shoes"));
-        clothes = categoryRepository.save(new Category(null, "Clothes"));
-        cardRepository.save(new Card(null, "Sneakers", 1000, "sneakers.png", shoes));
-        cardRepository.save(new Card(null, "Boots", 2000, "boots.png", shoes));
-        cardRepository.save(new Card(null, "Shirts", 3000, "shirts.png", clothes));
+        Category clothes = categoryRepository.save(new Category(null, "Clothes"));
+        cardRepository.save(new Card(null, "Sneakers", BigDecimal.valueOf(1000), "sneakers.png", shoes));
+        cardRepository.save(new Card(null, "Boots", BigDecimal.valueOf(2000), "boots.png", shoes));
+        cardRepository.save(new Card(null, "Shirts", BigDecimal.valueOf(3000), "shirts.png", clothes));
     }
 
     @Test

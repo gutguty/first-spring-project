@@ -5,7 +5,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.stereotype.Component;
 import ru.gazprom.stockservice.dto.KafkaStockReply;
-import ru.gazprom.stockservice.dto.KafkaStockRequest;
+import ru.gazprom.stockservice.dto.StockByCardId;
 
 @Component
 @Slf4j
@@ -17,7 +17,7 @@ public class StockRequestListener {
             containerFactory = "stockRequestKafkaListenerContainerFactory"
     )
     @SendTo
-    public KafkaStockReply handleStockRequest(KafkaStockRequest request) {
+    public KafkaStockReply handleStockRequest(StockByCardId request) {
         log.info("Request cardId = {}", request.getCardId());
         boolean available = true;
         return new KafkaStockReply(available, "OK");

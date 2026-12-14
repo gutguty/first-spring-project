@@ -3,9 +3,12 @@ package ru.gazprom.server.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import ru.gazprom.server.dto.MailProperties;
+import ru.gazprom.server.dto.MailRequest;
 import ru.gazprom.server.dto.OrderDTO;
 import ru.gazprom.server.dto.PaymentDTO;
 import ru.gazprom.server.enums.DeliveryType;
+import ru.gazprom.server.enums.MailType;
 import ru.gazprom.server.enums.PaymentType;
 import ru.gazprom.server.exception.AddressNotFoundError;
 import ru.gazprom.server.exception.CardNotFoundError;
@@ -28,6 +31,8 @@ public class OrderService {
     private final CardService cardService;
     private final AddressService addressService;
     private final OutboxEventService outboxEventService;
+    private final MailService mailService;
+    private final MailProperties mailProperties;
 
     private Response<OrderDTO> calculatePaymentAmount(Card card, Long addressId, DeliveryType deliveryType, PaymentType paymentType) {
         return addressService.findAddressById(addressId)
@@ -64,6 +69,29 @@ public class OrderService {
         if (!outboxResult.isSuccess()) {
             log.error("Failed to save outbox event for order id = {}, {}", orderDTO.getId(), outboxResult.getListErrors());
             return responseError("order", new OutboxError("Failed to save outbox event for order"));
+        }
+
+        try {
+            mailService.sendEmail(new MailRequest(
+                    mailProperties.getOrderRecipient(),
+                    "Заказ оформлен",
+                    """
+                    Оформление заказа завершено
+        
+                    Карточка %s
+                    Стоимость доставки %s
+                    """.formatted(
+                            orderDTO.getId(),
+                            orderDTO.getDeliveryPrice()
+                    ),
+                    MailType.ORDER
+            ));
+        } catch (Exception exception) {
+            log.error(
+                    "Не удалось отправить письмо ORDER, cardId={}",
+                    orderDTO.getId(),
+                    exception
+            );
         }
 
         return result;

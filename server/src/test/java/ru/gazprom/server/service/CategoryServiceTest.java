@@ -6,6 +6,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.gazprom.server.dto.CategoryDTO;
+import ru.gazprom.server.exception.FieldRequiredError;
 import ru.gazprom.server.exception.CategoryNotFoundError;
 import ru.gazprom.server.mapper.CategoryMapper;
 import ru.gazprom.server.model.Category;
@@ -41,7 +42,7 @@ class CategoryServiceTest {
         when(categoryRepository.findAll()).thenReturn(categoryList);
         when(categoryMapper.categoryToDto(categoryList.getFirst())).thenReturn(new CategoryDTO(null, "he"));
         when(categoryMapper.categoryToDto(categoryList.getLast())).thenReturn(new CategoryDTO(null, "he2"));
-        var result = categoryService.getAllCategories();
+        var result = categoryService.getAllCategories().getData();
 
         assertEquals(2, result.size());
         var arr = result.stream().map(CategoryDTO::getName).toList();
@@ -57,7 +58,7 @@ class CategoryServiceTest {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
         when(categoryMapper.categoryToDto(category)).thenReturn(new CategoryDTO(1L, "he3"));
 
-        CategoryDTO result = categoryService.getCategoryById(1L);
+        CategoryDTO result = categoryService.getCategoryById(1L).getData();
 
         assertNotNull(result);
         assertEquals(1L, result.getId());
@@ -65,8 +66,8 @@ class CategoryServiceTest {
 
     @Test
     void getCategoryByInvalidId() {
-        assertThrows(CategoryNotFoundError.class,
-                () -> categoryService.getCategoryById(999L));
+        assertInstanceOf(CategoryNotFoundError.class,
+                categoryService.getCategoryById(999L).getListErrors().getFirst());
     }
 
     //create
@@ -79,7 +80,7 @@ class CategoryServiceTest {
         when(categoryRepository.save(category)).thenReturn(category);
         when(categoryMapper.categoryToDto(category)).thenReturn(categoryDTO);
 
-        var created = categoryService.createCategory(category);
+        var created = categoryService.createCategory(category).getData();
 
         assertEquals("Shirts", created.getName());
         assertNotNull(created.getId());
@@ -87,22 +88,22 @@ class CategoryServiceTest {
 
     @Test
     void createCategoryWithEmptyAndNull() {
-        assertThrows(IllegalArgumentException.class,
-                () -> categoryService.createCategory(new Category(null, "")));
+        assertInstanceOf(FieldRequiredError.class,
+                categoryService.createCategory(new Category(null, "")).getListErrors().getFirst());
 
-        assertThrows(IllegalArgumentException.class,
-                () -> categoryService.createCategory(new Category(null, " ")));
+        assertInstanceOf(FieldRequiredError.class,
+                categoryService.createCategory(new Category(null, " ")).getListErrors().getFirst());
 
-        assertThrows(IllegalArgumentException.class,
-                () -> categoryService.createCategory(new Category(null, null)));
+        assertInstanceOf(FieldRequiredError.class,
+                categoryService.createCategory(new Category(null, null)).getListErrors().getFirst());
     }
 
     @Test
     void createCategoryDuplicateName() {
         when(categoryRepository.existsByName("Shirts")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> categoryService.createCategory(new Category(null, "Shirts")));
+        assertInstanceOf(FieldRequiredError.class,
+                categoryService.createCategory(new Category(null, "Shirts")).getListErrors().getFirst());
     }
 
     //delete
@@ -121,8 +122,8 @@ class CategoryServiceTest {
         Long id = 999L;
         when(categoryRepository.existsById(id)).thenReturn(false);
 
-        assertThrows(CategoryNotFoundError.class,
-                () -> categoryService.deleteCategory(id));
+        assertInstanceOf(CategoryNotFoundError.class,
+                categoryService.deleteCategory(id).getListErrors().getFirst());
 
         verify(categoryRepository, never()).deleteById(any());
     }
@@ -136,7 +137,7 @@ class CategoryServiceTest {
         when(categoryRepository.save(category)).thenReturn(category);
         when(categoryMapper.categoryToDto(category)).thenReturn(new CategoryDTO(1L, "Sneakers"));
 
-        var updated = categoryService.updateCategoryById(1L, new Category(null, "Sneakers"));
+        var updated = categoryService.updateCategoryById(1L, new Category(null, "Sneakers")).getData();
 
         assertEquals("Sneakers", updated.getName());
     }
@@ -149,7 +150,7 @@ class CategoryServiceTest {
         when(categoryRepository.save(category)).thenReturn(category);
         when(categoryMapper.categoryToDto(category)).thenReturn(new CategoryDTO(1L, "Boots"));
 
-        var updated = categoryService.updateCategoryById(1L, new Category(null, "Boots"));
+        var updated = categoryService.updateCategoryById(1L, new Category(null, "Boots")).getData();
 
         assertEquals("Boots", updated.getName());
     }
@@ -159,23 +160,23 @@ class CategoryServiceTest {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(new Category(1L, "Boots")));
         when(categoryRepository.existsByName("Shoes")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> categoryService.updateCategoryById(1L, new Category(null, "Shoes")));
+        assertInstanceOf(FieldRequiredError.class,
+                categoryService.updateCategoryById(1L, new Category(null, "Shoes")).getListErrors().getFirst());
     }
 
     @Test
     void updateCategoryEmptyName() {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(new Category(1L, "Boots")));
 
-        assertThrows(IllegalArgumentException.class,
-                () -> categoryService.updateCategoryById(1L, new Category(null, "")));
+        assertInstanceOf(FieldRequiredError.class,
+                categoryService.updateCategoryById(1L, new Category(null, "")).getListErrors().getFirst());
     }
 
     @Test
     void updateInvalidId() {
         when(categoryRepository.findById(999L)).thenReturn(Optional.empty());
 
-        assertThrows(CategoryNotFoundError.class,
-                () -> categoryService.updateCategoryById(999L, new Category(null, "Sneakers")));
+        assertInstanceOf(CategoryNotFoundError.class,
+                categoryService.updateCategoryById(999L, new Category(null, "Sneakers")).getListErrors().getFirst());
     }
 }

@@ -10,7 +10,8 @@ import ru.gazprom.server.repository.CardRepository;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-@Profile("!test")
+//@Profile("!test")
+@Profile("local")
 public class CardScheduler {
 
     private final CardRepository cardRepository;

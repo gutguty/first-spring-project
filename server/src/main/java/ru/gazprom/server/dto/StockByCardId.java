@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class KafkaStockRequest {
+public class StockByCardId {
     private Long cardId;
 }

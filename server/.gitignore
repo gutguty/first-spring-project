@@ -40,3 +40,5 @@ secrets
 
 dumps/
 *.hprof
+
+server/src/main/java/ru/gazprom/server/aspects/test.java

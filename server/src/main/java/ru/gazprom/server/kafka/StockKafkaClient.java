@@ -9,7 +9,7 @@ import org.springframework.kafka.requestreply.ReplyingKafkaTemplate;
 import org.springframework.kafka.requestreply.RequestReplyFuture;
 import org.springframework.stereotype.Service;
 import ru.gazprom.server.dto.KafkaStockReply;
-import ru.gazprom.server.dto.KafkaStockRequest;
+import ru.gazprom.server.dto.StockByCardId;
 import ru.gazprom.server.exception.KafkaReplyError;
 import ru.gazprom.server.exception.Response;
 
@@ -22,14 +22,14 @@ import static ru.gazprom.server.utils.ResponseUtils.responseSuccess;
 @RequiredArgsConstructor
 @Slf4j
 public class StockKafkaClient {
-    private final ReplyingKafkaTemplate<String, KafkaStockRequest, KafkaStockReply> replyingKafkaTemplate;
+    private final ReplyingKafkaTemplate<String, StockByCardId, KafkaStockReply> replyingKafkaTemplate;
 
     public Response<KafkaStockReply> requestStock(Long cardId) {
-        KafkaStockRequest request = new KafkaStockRequest(cardId);
+        StockByCardId request = new StockByCardId(cardId);
 
-        ProducerRecord<String, KafkaStockRequest> record = new ProducerRecord<>("stock-request-topic", cardId.toString(), request);
+        ProducerRecord<String, StockByCardId> record = new ProducerRecord<>("stock-request-topic", cardId.toString(), request);
 
-        RequestReplyFuture<String, KafkaStockRequest, KafkaStockReply> future = replyingKafkaTemplate.sendAndReceive(record);
+        RequestReplyFuture<String, StockByCardId, KafkaStockReply> future = replyingKafkaTemplate.sendAndReceive(record);
 
         try {
             ConsumerRecord<String, KafkaStockReply> response = future.get(5, TimeUnit.SECONDS);

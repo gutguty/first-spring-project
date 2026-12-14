@@ -1,0 +1,38 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = 'ru.gazprom'
+version = '0.0.1'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    implementation platform(
+            'org.springframework.boot:spring-boot-dependencies:4.1.0'
+    )
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'org.slf4j:slf4j-api'
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+    implementation 'org.springframework:spring-web'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api'
+    annotationProcessor platform('org.springframework.boot:spring-boot-dependencies:4.1.0')
+    annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
+}
+
+publishing {
+    publications {
+        register('loggerLibrary', MavenPublication) {
+            from components.java
+        }
+    }
+}

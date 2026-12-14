@@ -3,3 +3,4 @@
  */
 
 rootProject.name = 'server'
+includeBuild('../java-library')

@@ -45,7 +45,7 @@ public class CreateStockValidation {
             result.add(new NegativeValueError("Reserved", stock.getReserved()));
         }
 
-        if (stock.getReserved() > stock.getQuantity()) {
+        if (stock.getReserved() != null && stock.getQuantity() != null && stock.getReserved() > stock.getQuantity()) {
             result.add(new QuantityReservedError(stock.getQuantity(), stock.getReserved()));
         }
 

@@ -11,7 +11,7 @@ import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import ru.gazprom.stockservice.dto.KafkaStockReply;
-import ru.gazprom.stockservice.dto.KafkaStockRequest;
+import ru.gazprom.stockservice.dto.StockByCardId;
 
 import java.util.Map;
 
@@ -31,18 +31,18 @@ public class KafkaStockRequestConfig {
     }
 
     @Bean
-    public ConsumerFactory<String, KafkaStockRequest> stockRequestConsumerFactory() {
+    public ConsumerFactory<String, StockByCardId> stockRequestConsumerFactory() {
         Map<String, Object> props = kafkaProperties.buildConsumerProperties();
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "stock-service-request-group");
         props.put(JacksonJsonDeserializer.TRUSTED_PACKAGES, "ru.gazprom.stockservice.dto");
-        props.put(JacksonJsonDeserializer.VALUE_DEFAULT_TYPE, "ru.gazprom.stockservice.dto.KafkaStockRequest");
+        props.put(JacksonJsonDeserializer.VALUE_DEFAULT_TYPE, StockByCardId.class.getName());
         return new DefaultKafkaConsumerFactory<>(props);
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, KafkaStockRequest> stockRequestKafkaListenerContainerFactory(
+    public ConcurrentKafkaListenerContainerFactory<String, StockByCardId> stockRequestKafkaListenerContainerFactory(
             KafkaTemplate<String, KafkaStockReply> stockReplyKafkaTemplate) {
-        ConcurrentKafkaListenerContainerFactory<String, KafkaStockRequest> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        ConcurrentKafkaListenerContainerFactory<String, StockByCardId> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(stockRequestConsumerFactory());
         factory.setReplyTemplate(stockReplyKafkaTemplate);
         return factory;

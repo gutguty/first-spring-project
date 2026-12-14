@@ -19,3 +19,11 @@ databaseChangeLog:
       file: db/changelog/changesets/create-outbox-table.yaml
   - include:
       file: db/changelog/changesets/modify-address-city-zone.yaml
+  - include:
+      file: db/changelog/changesets/create-catalogs-table.yaml
+  - include:
+      file: db/changelog/changesets/insert-catalogs-data.yaml
+  - include:
+      file: db/changelog/changesets/create-fields-table.yaml
+  - include:
+      file: db/changelog/changesets/insert-fields-data.yaml

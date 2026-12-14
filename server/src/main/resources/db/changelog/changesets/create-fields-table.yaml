@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: 13
+      author: Bogdan Guty
+      changes:
+        - createTable:
+            tableName: field1
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: catalog_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: field1_catalog_id
+                  type: bigint
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: field2
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: catalog_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: field2_catalog_id
+                  type: bigint
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: field1
+            indexName: idx_field1_catalog_id
+            columns:
+              - column:
+                  name: catalog_id
+        - createIndex:
+            tableName: field2
+            indexName: idx_field2_catalog_id
+            columns:
+              - column:
+                  name: catalog_id

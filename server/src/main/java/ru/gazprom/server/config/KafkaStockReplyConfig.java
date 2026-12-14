@@ -10,7 +10,7 @@ import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.requestreply.ReplyingKafkaTemplate;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import ru.gazprom.server.dto.KafkaStockReply;
-import ru.gazprom.server.dto.KafkaStockRequest;
+import ru.gazprom.server.dto.StockByCardId;
 
 import java.time.Duration;
 import java.util.Map;
@@ -25,7 +25,7 @@ public class KafkaStockReplyConfig {
     }
 
     @Bean
-    public ProducerFactory<String, KafkaStockRequest> stockRequestProducerFactory() {
+    public ProducerFactory<String, StockByCardId> stockRequestProducerFactory() {
         Map<String, Object> props = kafkaProperties.buildProducerProperties();
         return new DefaultKafkaProducerFactory<>(props);
     }
@@ -48,11 +48,11 @@ public class KafkaStockReplyConfig {
     }
 
     @Bean
-    public ReplyingKafkaTemplate<String, KafkaStockRequest, KafkaStockReply> replyReplyingKafkaTemplate(
-            ProducerFactory<String, KafkaStockRequest> stockRequestProducerFactory,
+    public ReplyingKafkaTemplate<String, StockByCardId, KafkaStockReply> replyReplyingKafkaTemplate(
+            ProducerFactory<String, StockByCardId> stockRequestProducerFactory,
             ConcurrentMessageListenerContainer<String, KafkaStockReply> replyContainer) {
 
-        ReplyingKafkaTemplate<String, KafkaStockRequest, KafkaStockReply> template =
+        ReplyingKafkaTemplate<String, StockByCardId, KafkaStockReply> template =
                 new ReplyingKafkaTemplate<>(stockRequestProducerFactory, replyContainer);
         template.setDefaultReplyTimeout(Duration.ofSeconds(5));
 

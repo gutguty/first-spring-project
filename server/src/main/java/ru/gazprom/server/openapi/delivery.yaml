@@ -1,0 +1,85 @@
+openapi: 3.0.3
+
+info:
+  title: Delivery Service API
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /api/delivery/price:
+    post:
+      tags:
+        - Delivery
+      operationId: calculatePriceDelivery
+      summary: Calculate price for delivery
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryPriceRequest'
+        required: true
+
+      responses:
+        '200':
+          description: Delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+
+components:
+  schemas:
+    DeliveryPriceRequest:
+      type: object
+      required:
+        - cardId
+        - addressId
+        - deliveryType
+      properties:
+        cardId:
+          type: integer
+          format: int64
+        addressId:
+          type: integer
+          format: int64
+        deliveryType:
+          type: string
+          enum: [ COURIER, PICK_UP ]
+    Response:
+      type: object
+      required:
+        - localDateTime
+        - methodName
+        - success
+        - data
+        - listErrors
+      properties:
+        localDateTime:
+          type: string
+          example: '2026-11-24T12:30:00'
+        methodName:
+          type: string
+          example: calculatePrice
+        success:
+          type: boolean
+        data:
+          type: number
+          nullable: true
+        listErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+
+    ValidationError:
+      type: object
+      required:
+        - message
+        - httpStatus
+      properties:
+        message:
+          type: string
+        httpStatus:
+          type: string
+

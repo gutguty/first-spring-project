@@ -2,6 +2,8 @@ plugins {
     id 'org.springframework.boot' version '4.1.0'
     id 'io.spring.dependency-management' version '1.1.4'
     id 'java'
+    id 'org.openapi.generator' version '7.27.0'
+    id 'com.google.protobuf' version '0.9.6'
 }
 
 group = 'ru.gazprom'
@@ -13,7 +15,14 @@ java {
     }
 }
 
+protobuf {
+    plugins {
+        grpc {}
+    }
+}
+
 repositories {
+    mavenLocal()
     mavenCentral()
 }
 
@@ -37,6 +46,16 @@ dependencies {
     implementation 'io.github.resilience4j:resilience4j-spring-boot4:2.4.0'
     implementation 'io.github.resilience4j:resilience4j-reactor:2.4.0'
     implementation "org.springframework.ai:spring-ai-starter-model-ollama:2.0.0"
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+    implementation platform('org.springframework.cloud:spring-cloud-dependencies:2025.1.4')
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    implementation 'ru.gazprom:java-library:0.0.1'
+    implementation 'org.springframework.boot:spring-boot-starter-artemis'
+    implementation 'org.springframework.boot:spring-boot-starter-grpc-client'
+    testImplementation("au.com.dius.pact.consumer:junit5:4.6.17")
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -45,19 +64,25 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     useJUnitPlatform()
+    systemProperty("pact_do_not_track", "true")
 }
 
 tasks.named('jar') {
     enabled = false
 }
 
-sourceSets {
-    test {
-        java {
-            exclude 'ru/gazprom/server/service/**'
-            exclude 'ru/gazprom/server/controller/CardControllerTest.java'
-            exclude 'ru/gazprom/server/controller/CategoryControllerTest.java'
-            exclude 'ru/gazprom/server/repository/**'
-        }
-    }
+
+openApiGenerate {
+    generatorName.set("spring")
+    setInputSpec("$rootDir/src/main/java/ru/gazprom/server/openapi/delivery.yaml")
+    setOutputDir("$buildDir/generated/delivery")
+    apiPackage.set("ru.gazprom.server.generated.delivery.api")
+    modelPackage.set("ru.gazprom.server.generated.delivery.model")
+    configOptions.set([
+            dateLibrary: "java8",
+            library: "spring-boot",
+            interfaceOnly: "true",
+            useSpringBoot4: "true",
+            useTags: "true"
+    ])
 }

@@ -9,6 +9,7 @@ import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StopWatch;
 
@@ -16,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 @Aspect
 @Component
+@Profile("legacy-time")
 public class TimeServiceAspect {
 
 
